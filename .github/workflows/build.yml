@@ -6,6 +6,7 @@ on:
     paths:
       - Dockerfile
       - php-wordpress.ini
+      - railway-entrypoint.sh
       - .github/workflows/build.yml
   workflow_dispatch:
 
