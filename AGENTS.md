@@ -5,6 +5,7 @@
 - Never claim a capability the live test did not prove. Version statements must match the pinned digests; update them the same day a pin moves.
 - Pins: WordPress `wordpress:7.2-php8.5-apache@sha256:ff285a7f8562c1bbfeb00e1a33353fa86d1608df6cbe45dd6055e65d2afb7594`, MySQL `mysql:8.4@sha256:32e5836cf9530d670b55a27114f647c7d6bca27efacb87b47f83b41e7362c378`. A patch watch covers both (WP 7.2.x, MySQL 8.4.x, PHP 8.5.x).
 - Healthcheck: `/readme.html` (static file seeded with core; answers before and after install), `RAILWAY_HEALTHCHECK_TIMEOUT_SEC=600`, networking port 80.
+- Apache MPM (learned live 2026-12-09): the PHP 8.5 apache base can enable mpm_event alongside mpm_prefork; Apache then dies with AH00534 "More than one MPM loaded" and the healthcheck never passes. The Dockerfile forces mpm_prefork only and gates the build on `apache2ctl configtest` plus exactly one loaded MPM. Keep that gate on every base bump.
 - First-boot claim window: the first visitor completes the WordPress install wizard. The overview must tell deployers to finish setup immediately after deploy.
 - Secrets: MySQL passwords are template-generated `secret()` expressions. Never commit real credentials.
 - Image-based template: the Composer is the live mechanism. Repo files are the record; keep them in sync after Composer edits.
