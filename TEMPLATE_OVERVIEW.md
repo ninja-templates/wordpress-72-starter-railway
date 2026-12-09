@@ -40,13 +40,14 @@ You get a real WordPress with none of the shared-hosting compromises: a dedicate
 - PHP tuned for real sites: 128 MB uploads, 256 MB memory, OPcache on
 - WP-CLI installed for maintenance from the service shell
 - Login salts generated as template secrets, so sessions stay valid across redeploys
+- Site address managed by one variable (WP_PUBLIC_URL), so custom domains need no database edits
 - HTTPS through Railway's edge, with WordPress aware of the forwarded protocol
 
 ## After you deploy
 
 1. Open your Railway domain as soon as the deploy finishes and complete the WordPress install wizard (site title, admin username, password, email). Do this immediately: until you finish, the first visitor could claim the admin account.
 2. Log in at `/wp-admin` and pick a theme. Ipsum, the new 7.2 default, is active out of the box.
-3. Add your custom domain in the WordPress service settings, then update Settings, General, WordPress Address and Site Address to match.
+3. Add your custom domain in the WordPress service settings and point your DNS as Railway shows. Then set the WP_PUBLIC_URL variable to https://your-domain and redeploy. WordPress uses WP_PUBLIC_URL as its site address, so no database edits are needed.
 4. Install plugins from the admin as usual. Everything you add persists on the volume.
 
 ## Configuration
@@ -59,8 +60,9 @@ You get a real WordPress with none of the shared-hosting compromises: a dedicate
 | WORDPRESS_DB_PASSWORD | generated | Wired automatically |
 | WORDPRESS_TABLE_PREFIX | wp_ | Change before first install if you want a custom prefix |
 | PORT | 80 | Apache port, pinned for Railway networking |
+| WP_PUBLIC_URL | https://your Railway domain | Public site address. Change it to your custom domain and redeploy |
 
-No variables need your input. To tune PHP (upload size, memory), add a `.user.ini` file in `/var/www/html` through a plugin or the theme editor, or set `WORDPRESS_CONFIG_EXTRA` for wp-config constants.
+No variables need your input. The site address is managed by WP_PUBLIC_URL, so the WordPress Address fields in Settings, General are locked by design. To tune PHP (upload size, memory), add a `.user.ini` file in `/var/www/html` through a plugin or the theme editor. To add wp-config constants, extend `WORDPRESS_CONFIG_EXTRA` and keep the WP_HOME and WP_SITEURL lines it ships with.
 
 ## Honest scope
 
@@ -72,7 +74,15 @@ No variables need your input. To tune PHP (upload size, memory), add a `.user.in
 
 ## Status
 
-Live-tested on Railway before publishing: fresh deploy, install wizard completed, admin login, post published, media uploaded, restart persistence verified for content, uploads, and database rows.
+Live-tested on Railway before publishing: fresh deploy, install wizard completed, admin login, post published, media uploaded, restart persistence verified for content, uploads, and database rows. The WP_PUBLIC_URL site-address override was verified live on December 9, 2026: changing the variable and redeploying moved every WordPress-generated URL to the new address with no database edit, and restoring it brought the site back.
+
+## WordPress Resources
+
+- [WordPress Documentation](https://wordpress.org/documentation/)
+- [Learn WordPress](https://learn.wordpress.org/)
+- [Theme Directory](https://wordpress.org/themes/)
+- [Plugin Directory](https://wordpress.org/plugins/)
+- [WordPress Releases](https://wordpress.org/download/releases/)
 
 ## FAQ
 
@@ -83,7 +93,7 @@ Railway bills for the resources you use. A small WordPress with MySQL typically 
 No. MySQL has no public domain and no TCP proxy in this template. Only the WordPress service can reach it, over private networking.
 
 **Can I use my own domain?**
-Yes. Add it in the WordPress service settings, point your DNS as Railway shows, then update the two URL fields in Settings, General.
+Yes. Add it in the WordPress service settings, point your DNS as Railway shows, then set WP_PUBLIC_URL to https://your-domain and redeploy. WordPress picks the new address up from that variable; there is nothing to change in the database.
 
 **How do I update WordPress?**
 Minor updates apply automatically. For a new major version, this template's image is updated and tested; redeploy your WordPress service to pick it up. Your content and settings stay on the volume.
