@@ -16,6 +16,12 @@ RUN curl -fsSL -o /usr/local/bin/wp https://raw.githubusercontent.com/wp-cli/bui
  && chmod +x /usr/local/bin/wp \
  && wp --info --allow-root | head -n 3
 
+# Runtime entrypoint wrapper: re-forces the single-MPM state on every start.
+COPY railway-entrypoint.sh /usr/local/bin/railway-entrypoint.sh
+RUN chmod +x /usr/local/bin/railway-entrypoint.sh
+ENTRYPOINT ["railway-entrypoint.sh"]
+CMD ["apache2-foreground"]
+
 # Build gate: fail the build if the claimed runtime is absent.
 RUN php -v | grep -q "PHP 8.5" \
  && php -m | grep -qi "^Zend OPcache$" \
